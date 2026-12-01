@@ -1,0 +1,90 @@
+"""
+The storefront's API, served by storefront-bff and queried by storefront-web.
+Schema-first: the BFF loads this file, and the web app's operations are checked
+against it in CI.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  "One product by SKU, or null if it was never sold."
+  product(sku: ID!): Product
+
+  "Active products, newest first, optionally in one category."
+  products(category: String, first: Int = 20, after: String): ProductConnection!
+
+  "One of the signed-in customer's orders."
+  order(orderNumber: String!): Order
+
+  "The signed-in customer's most recent orders."
+  myOrders(first: Int = 10): [Order!]!
+}
+
+type Mutation {
+  "Place an order for the signed-in customer. Prices are set by the server."
+  placeOrder(input: PlaceOrderInput!): PlaceOrderPayload!
+
+  "Cancel an order that has not shipped."
+  cancelOrder(orderNumber: String!): Order
+}
+
+type Product {
+  sku: ID!
+  name: String!
+  category: String!
+  price: Money!
+  inStock: Boolean!
+}
+
+type ProductConnection {
+  nodes: [Product!]!
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+type Money {
+  cents: Int!
+  currency: String!
+}
+
+enum OrderStatus {
+  PLACED
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+type Order {
+  orderNumber: String!
+  status: OrderStatus!
+  placedAt: String!
+  total: Money!
+  lines: [OrderLine!]!
+}
+
+type OrderLine {
+  product: Product!
+  quantity: Int!
+  unitPrice: Money!
+}
+
+input PlaceOrderInput {
+  lines: [OrderLineInput!]!
+}
+
+input OrderLineInput {
+  sku: ID!
+  quantity: Int!
+}
+
+type PlaceOrderPayload {
+  order: Order
+  errors: [UserError!]!
+}
+
+type UserError {
+  field: String
+  message: String!
+}

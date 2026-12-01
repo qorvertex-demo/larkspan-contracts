@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+// The product catalogue, served by catalog-service (Go) and called by the
+// storefront BFF (Node) and order-service (Java).
+package larkspan.catalog.v1;
+
+option go_package = "github.com/qorvertex-demo/larkspan-contracts/gen/go/larkspan/catalog/v1;catalogv1";
+option java_multiple_files = true;
+option java_package = "com.larkspan.catalog.v1";
+option csharp_namespace = "Larkspan.Catalog.V1";
+
+service CatalogService {
+  // One product by SKU. NOT_FOUND when the SKU was never sold; an inactive
+  // product is returned with active = false, since old orders still name it.
+  rpc GetProduct(GetProductRequest) returns (Product);
+
+  // Active products, optionally in one category, a page at a time.
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+
+  // Sellable stock across warehouses: on hand less reserved.
+  rpc GetStock(GetStockRequest) returns (StockLevel);
+}
+
+message Product {
+  string sku = 1;
+  string name = 2;
+  string category = 3;
+  int64 price_cents = 4;
+  string currency = 5;
+  bool active = 6;
+}
+
+message GetProductRequest {
+  string sku = 1;
+}
+
+message ListProductsRequest {
+  string category = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListProductsResponse {
+  repeated Product products = 1;
+  string next_page_token = 2;
+}
+
+message GetStockRequest {
+  string sku = 1;
+}
+
+message StockLevel {
+  string sku = 1;
+  int32 available = 2;
+  repeated WarehouseStock warehouses = 3;
+}
+
+message WarehouseStock {
+  string warehouse_code = 1;
+  int32 available = 2;
+}

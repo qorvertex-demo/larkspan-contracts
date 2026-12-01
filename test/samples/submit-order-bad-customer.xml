@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SubmitOrder xmlns="urn:larkspan:orders:v1">
+  <CustomerNo>100245</CustomerNo>
+  <ShipTo>
+    <Name>Summit Trail Co-op</Name>
+    <Street>410 Fir Street</Street>
+    <City>Bend</City>
+    <Region>OR</Region>
+    <PostalCode>97701</PostalCode>
+    <Country>US</Country>
+  </ShipTo>
+  <Line><Sku>TNT-2P-ULTRA</Sku><Quantity>4</Quantity></Line>
+</SubmitOrder>

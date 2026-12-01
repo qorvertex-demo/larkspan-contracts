@@ -1,0 +1,15 @@
+{
+  "name": "@larkspan/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared API contracts: catalog.proto, storefront.graphql, order-v1.xsd",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "graphql": "16.9.0",
+    "protobufjs": "7.4.0"
+  }
+}
